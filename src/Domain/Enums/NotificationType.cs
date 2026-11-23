@@ -2,6 +2,7 @@ namespace Domain.Enums;
 
 public enum NotificationType
 {
+    Initial,//the default notification type
     //for User
     UserRequestDeclined,
     
@@ -14,5 +15,7 @@ public enum NotificationType
     BloodRequestAccepted,
 
     //for BloodBank
+
+    ShortageAlert,
     
 }

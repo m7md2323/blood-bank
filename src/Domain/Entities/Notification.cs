@@ -1,6 +1,7 @@
 ﻿
 
 using Domain.Common;
+using Domain.Enums;
 
 namespace Domain.Entities
 {
@@ -8,6 +9,7 @@ namespace Domain.Entities
     {
         public string Title { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
+        public NotificationType Type { get; set; } = NotificationType.Initial;
 
 
         public bool IsRead { get; set; }
