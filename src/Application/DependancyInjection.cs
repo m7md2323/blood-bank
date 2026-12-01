@@ -5,6 +5,7 @@ using Application.Features.Donations;
 using Application.Features.Wallet;
 using Application.Features.BloodRequests;
 using Application.Features.DonationCampaign;
+using Application.Features.AdminDonors;
 
 namespace Application;
 
@@ -18,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IWalletService, WalletService>();
         services.AddScoped<IBloodRequestService, BloodRequestService>();
         services.AddScoped<IDonationCampaignService,DonationCampaignService>();
+        services.AddScoped<IAdminDonorService, AdminDonorService>();
         
         return services;
     }

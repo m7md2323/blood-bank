@@ -45,6 +45,8 @@ builder.Services.Configure<JwtSettings>(
 var jwtIssuer = builder.Configuration["JwtSettings:Issuer"];
 var jwtAudience = builder.Configuration["JwtSettings:Audience"];
 var jwtKey = builder.Configuration["JwtSettings:Secret"];
+if (string.IsNullOrWhiteSpace(jwtKey))
+    throw new InvalidOperationException("JWT secret is missing. Set JwtSettings:Secret in local configuration.");
 
 builder.Services.AddAuthentication(options =>
 {
@@ -61,7 +63,7 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = jwtIssuer,
         ValidAudience = jwtAudience,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey!)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
         ClockSkew = TimeSpan.Zero // Removes the default 5-minute grace period for expiration
     };
 });

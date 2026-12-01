@@ -16,7 +16,9 @@ public class User : BaseEntity
 
     //System specific data
     public BloodType BloodType { get; private set; }
-    public UserStatus Status { get; private set; } = UserStatus.ActiveDonor;
+    public UserStatus Status { get; private set; } = UserStatus.PendingVerification;
+    public string? DeferralReason { get; private set; }
+    public DateTime? DeferredUntil { get; private set; }
     public UserRole Role { get; private set; } = UserRole.StandardUser;
     public int BloodUnitsBalance { get; private set; } = 0;
     public bool IsDeleted { get; private set; }
@@ -60,7 +62,7 @@ public class User : BaseEntity
         DateOfBirth = dateOfBirth;
         PasswordHash = passwordHash;
         Location = location;
-        Status = UserStatus.ActiveDonor;
+        Status = UserStatus.PendingVerification;
         BloodUnitsBalance = 0;
         IsDeleted = false;
     }
@@ -114,6 +116,17 @@ public class User : BaseEntity
     //Methods for manipulating the User Entity
     
     //Methods for marking a user as a donor or acceptor
+    public void VerifyDonor(BloodType bloodType){
+        BloodType = bloodType;
+        Status = UserStatus.ActiveDonor;
+        DeferralReason = null;
+        DeferredUntil = null;
+    }
+    public void DeferDonor(string reason, DateTime? deferredUntil){
+        Status = UserStatus.Deferred;
+        DeferralReason = reason;
+        DeferredUntil = deferredUntil;
+    }
     public void MarkAsDonor(){
         Status = UserStatus.ActiveDonor;
     }

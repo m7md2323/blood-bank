@@ -507,6 +507,14 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("blood_bank_id");
 
+                    b.Property<string>("DeferralReason")
+                        .HasColumnType("text")
+                        .HasColumnName("deferral_reason");
+
+                    b.Property<DateTime?>("DeferredUntil")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deferred_until");
+
                     b.Property<int>("BloodType")
                         .HasColumnType("integer")
                         .HasColumnName("blood_type");
