@@ -2,6 +2,7 @@ using Domain.Entities;
 using Domain.Interfaces;
 using Domain.Specifications;
 using Domain.Enums;
+using Application.Common;
 
 namespace Application.Features.Wallet;
 
@@ -12,32 +13,33 @@ public class WalletService : IWalletService
     public WalletService(IUnitOfWork unitOfWork){
         _unitOfWork = unitOfWork;
     }
-    public async Task<UserCreditResponseDto> GetUserCreditAsync(Guid userId, CancellationToken ct)
+    public async Task<Result<UserCreditResponseDto>> GetUserCreditAsync(Guid userId, CancellationToken ct)
     {
         var user = await _unitOfWork.Users.GetByIdAsync(userId);
 
         if (user == null)
-            throw new KeyNotFoundException($"User with ID '{userId}' was not found.");
+            return Result<UserCreditResponseDto>.NotFound($"User with Id: {userId} was not found");
 
-        return new UserCreditResponseDto(user.BloodUnitsBalance);
+
+        return Result<UserCreditResponseDto>.Success(new UserCreditResponseDto (user.BloodUnitsBalance));
     }
-    public async Task<bool> TransferCreditsAsync(Guid userId, TransferBloodUnitsDto dto, CancellationToken ct)
+    public async Task<Result<bool>> TransferCreditsAsync(Guid userId, TransferBloodUnitsDto dto, CancellationToken ct)
     {
         var sender = await _unitOfWork.Users.GetByIdAsync(userId);
         var recipient = await _unitOfWork.Users.GetByIdAsync(dto.RecipientUserId);
 
         if(sender == null || recipient == null)
-            return false;
+            return Result<bool>.NotFound("Sender or Recipient not found");
 
-        if(userId == dto.RecipientUserId)
-            return false;
+        if (userId == dto.RecipientUserId)
+            return Result<bool>.Conflict("You can't transfer credits to your self");
         
         if(dto.UnitsCount <= 0)
-            return false;
-        
-        if(sender.BloodUnitsBalance < dto.UnitsCount)
-            return false;
-        
+            return Result<bool>.Failure("Your blood units balance is in negative!!");
+
+        if (sender.BloodUnitsBalance < dto.UnitsCount)
+            return Result<bool>.Failure("Your blood units balance is not enough");
+
         sender.AdjustBloodBalance((int)-dto.UnitsCount);
         recipient.AdjustBloodBalance((int)dto.UnitsCount);
 
@@ -52,6 +54,6 @@ public class WalletService : IWalletService
         await _unitOfWork.WalletTransactions.AddAsync(transaction, ct);
         await _unitOfWork.SaveChangesAsync();
         
-        return true;
+        return Result<bool>.Success(true);
     }
 }
