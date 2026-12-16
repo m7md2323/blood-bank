@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Application.Features.Wallet;
 using Microsoft.AspNetCore.Mvc;
-
+using Application.Common;
 namespace Web.Controllers;
 
 [Route("api/[controller]")]
@@ -27,10 +27,14 @@ public class WalletController : ControllerBase
 
         var response = await _walletService.GetUserCreditAsync(userId, ct);
 
-        if (response is null)
-            return BadRequest(new { message = "User wallet balance not found." });
-
-        return Ok(response);
+        return response.ErrorType switch
+        {
+            ErrorType.None => Ok(response.Value),
+            ErrorType.NotFound => NotFound(new { Message = response.ErrorMessage }),
+            ErrorType.Unauthorized => Forbid(),
+            ErrorType.Conflict => Conflict(new { Message = response.ErrorMessage }),
+            _ => BadRequest(new { Message = response.ErrorMessage })
+        };
     }
 
     [HttpPost("transfer")]
@@ -44,13 +48,16 @@ public class WalletController : ControllerBase
         
         if (string.IsNullOrEmpty(UserId) || !Guid.TryParse(UserId, out var userId))
             return Unauthorized(new { message = "Invalid or missing user identity." });
+            
+        var response = await _walletService.TransferCreditsAsync(userId, transferBloodUnitsDto, ct);
 
-        
-        var result = await _walletService.TransferCreditsAsync(userId, transferBloodUnitsDto, ct);
-        
-        if (result == false)
-            return BadRequest(new { message = "Failed to transfer blood units." });
-
-        return Ok(new { message = "Blood units transferred successfully." });
+        return response.ErrorType switch
+        {
+            ErrorType.None => Ok(response.Value),
+            ErrorType.NotFound => NotFound(new { Message = response.ErrorMessage }),
+            ErrorType.Unauthorized => Forbid(),
+            ErrorType.Conflict => Conflict(new { Message = response.ErrorMessage }),
+            _ => BadRequest(new { Message = response.ErrorMessage })
+        };
     }
 }

@@ -20,7 +20,7 @@ namespace Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("smart_blood_bank")
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
@@ -187,6 +187,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("current_hospital_id");
 
+                    b.Property<Guid?>("DonationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("donation_id");
+
                     b.Property<Guid>("DonorId")
                         .HasColumnType("uuid")
                         .HasColumnName("donor_id");
@@ -221,6 +225,8 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CurrentHospitalId");
 
+                    b.HasIndex("DonationId");
+
                     b.HasIndex("DonorId");
 
                     b.HasIndex("RecipientAcceptorId");
@@ -250,6 +256,10 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("DonationDate")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("donation_date");
+
+                    b.Property<int>("DonationStatus")
+                        .HasColumnType("integer")
+                        .HasColumnName("donation_status");
 
                     b.Property<Guid>("DonorId")
                         .HasColumnType("uuid")
@@ -479,6 +489,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("title");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("updated_at_utc");
@@ -507,14 +521,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("blood_bank_id");
 
-                    b.Property<string>("DeferralReason")
-                        .HasColumnType("text")
-                        .HasColumnName("deferral_reason");
-
-                    b.Property<DateTime?>("DeferredUntil")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("deferred_until");
-
                     b.Property<int>("BloodType")
                         .HasColumnType("integer")
                         .HasColumnName("blood_type");
@@ -530,6 +536,14 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("date_of_birth");
+
+                    b.Property<string>("DeferralReason")
+                        .HasColumnType("text")
+                        .HasColumnName("deferral_reason");
+
+                    b.Property<DateTime?>("DeferredUntil")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deferred_until");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -695,6 +709,10 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Hospital", "CurrentHospital")
                         .WithMany("StoredUnits")
                         .HasForeignKey("CurrentHospitalId");
+
+                    b.HasOne("Domain.Entities.Donation", null)
+                        .WithMany("DonatedUnits")
+                        .HasForeignKey("DonationId");
 
                     b.HasOne("Domain.Entities.User", "Donor")
                         .WithMany("DonatedUnits")
@@ -862,6 +880,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.BloodUnit", b =>
                 {
                     b.Navigation("TestResults");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Donation", b =>
+                {
+                    b.Navigation("DonatedUnits");
                 });
 
             modelBuilder.Entity("Domain.Entities.Hospital", b =>
