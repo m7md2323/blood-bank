@@ -1,5 +1,6 @@
 ﻿
 using Domain.Common;
+using Domain.Enums;
 
 namespace Domain.Entities
 {
@@ -14,7 +15,9 @@ namespace Domain.Entities
         public BloodBank? BloodBank {get;set;}
         public Guid BloodUnitId {get;set;}
         public BloodUnit BloodUnit {get;set;} = null!;
-        public DateTime DonationDate {get;set;}
+        public DateTime DonationDate { get; set; }
+        public DonationStatus DonationStatus { get; set; } = DonationStatus.Pinned;
+        public ICollection<BloodUnit> DonatedUnits { get; set; } = [];
 
         //New Property
         public DateTime NextEligibleDonationDate {get;set;}//This is calculated based on the donation date
