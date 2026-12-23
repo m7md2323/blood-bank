@@ -1,10 +1,13 @@
 using System.Security.Claims;
 using Application.Features.Wallet;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Application.Common;
+
 namespace Web.Controllers;
 
-[Route("api/[controller]")]
+[Authorize]
+[Route("api/wallet")]
 [ApiController]
 public class WalletController : ControllerBase
 {
@@ -50,6 +53,33 @@ public class WalletController : ControllerBase
             return Unauthorized(new { message = "Invalid or missing user identity." });
             
         var response = await _walletService.TransferCreditsAsync(userId, transferBloodUnitsDto, ct);
+
+        return response.ErrorType switch
+        {
+            ErrorType.None => Ok(response.Value),
+            ErrorType.NotFound => NotFound(new { Message = response.ErrorMessage }),
+            ErrorType.Unauthorized => Forbid(),
+            ErrorType.Conflict => Conflict(new { Message = response.ErrorMessage }),
+            _ => BadRequest(new { Message = response.ErrorMessage })
+        };
+    }
+
+    [HttpPost("redeem")]
+    [ProducesResponseType(typeof(RedeemCreditsResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<RedeemCreditsResponseDto>> Redeem(
+        [FromBody] RedeemBloodCreditsDto redeemBloodCreditsDto,
+        CancellationToken ct)
+    {
+        var rawUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(rawUserId) || !Guid.TryParse(rawUserId, out var userId))
+            return Unauthorized(new { message = "Invalid or missing user identity." });
+
+        var response = await _walletService.RedeemCreditsAsync(userId, redeemBloodCreditsDto, ct);
 
         return response.ErrorType switch
         {

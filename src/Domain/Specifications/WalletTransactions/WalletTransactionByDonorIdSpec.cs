@@ -3,11 +3,14 @@ using Domain.Enums;
 
 namespace Domain.Specifications.WalletTransactions;
 
-public class WalletTransactionByDonorIdSpec : BaseSpecification<WalletTransaction>
+public sealed class WalletTransactionByDonorIdSpec : BaseSpecification<WalletTransaction>
 {
     public WalletTransactionByDonorIdSpec(Guid donorId)
-        : base(t => t.UserId == donorId)
+        : base(tx => tx.UserId == donorId &&
+            (tx.TransactionType == WalletTransactionType.PeerTransfer ||
+             tx.TransactionType == WalletTransactionType.EmergencyRedemption ||
+             tx.TransactionType == WalletTransactionType.DonationReward))
     {
-        ApplyOrderBy(t => t.CreatedAtUtc);
+        ApplyOrderByDescending(tx => tx.CreatedAtUtc);
     }
 }

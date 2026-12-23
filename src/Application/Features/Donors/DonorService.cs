@@ -3,6 +3,8 @@ using Domain.Enums;
 using Domain.Interfaces;
 using Domain.Specifications;
 using Domain.Specifications.WalletTransactions;
+using Domain.Common;
+using Domain.Specifications.Users;
 
 namespace Application.Features.Donors;
 
@@ -71,6 +73,39 @@ public class DonorService:IDonorService {
         return Result<DonorWalletInfoDto>.Success(walletInfoDto);
     }
 
+    public async Task<Result<UpdateDonorProfileDto>> UpdateDonorProfileAsync(Guid donorId, UpdateDonorProfileDto dto, CancellationToken ct)
+    {
+        var donor = await _unitOfWork.Users.GetByIdAsync(donorId);
+
+        if (donor == null)
+            return Result<UpdateDonorProfileDto>.NotFound($"Donor with id: {donorId} not found.");
+
+        if (dto.Email == null || dto.FullName == null || dto.PhoneNumber == null)
+            return Result<UpdateDonorProfileDto>.Failure("FullName, Email, and PhoneNumber are required fields.");
+
+        var emailSpec = new UserByEmailSpec(dto.Email);
+        var existingUsers = await _unitOfWork.Users.ListAsync(emailSpec, ct);
+        
+        if (existingUsers.Any(u => u.Id != donorId))
+            return Result<UpdateDonorProfileDto>.Conflict("Email is already in use by another account.");
+
+        donor.FullName = dto.FullName;
+        donor.Email = dto.Email;
+        donor.PhoneNumber = dto.PhoneNumber;
+
+        if (dto.City != null && dto.Latitude.HasValue && dto.Longitude.HasValue)
+        {
+            if(dto.Latitude < -90 || dto.Latitude > 90 || dto.Longitude < -180 || dto.Longitude > 180)
+                return Result<UpdateDonorProfileDto>.Failure("Invalid latitude or longitude values.");
+                
+            var newLocation = new Location(dto.City, new NetTopologySuite.Geometries.Point(dto.Longitude.Value, dto.Latitude.Value));
+            donor.UpdateProfile (dto.FullName, dto.Email, dto.PhoneNumber, newLocation);
+        }
+
+        await _unitOfWork.SaveChangesAsync();
+
+        return Result<UpdateDonorProfileDto>.Success(dto);
+    }
     private string ConvertBloodTypeToString(BloodType bloodType){
 
         return bloodType switch
