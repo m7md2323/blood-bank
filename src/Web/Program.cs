@@ -110,6 +110,8 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
+app.MapGet("/health", () => Results.Ok()).AllowAnonymous();
+
 // Map the controllers
 app.MapControllers();
 
