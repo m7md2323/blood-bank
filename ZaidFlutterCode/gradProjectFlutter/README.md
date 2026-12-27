@@ -1,5 +1,11 @@
 # blood_bank
 
+The web build uses the same origin under `/api` by default. Override it with
+`flutter build web --dart-define=API_BASE_URL=https://example.com` (an origin
+or a URL ending in `/api`). For Docker builds, pass
+`--build-arg API_BASE_URL=https://example.com` if needed. Mobile URL behavior
+is unchanged and does not use this override.
+
 graduation project
 
 ## Getting Started
