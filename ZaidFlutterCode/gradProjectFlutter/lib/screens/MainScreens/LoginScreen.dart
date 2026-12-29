@@ -6,6 +6,7 @@ import 'package:blood_bank/shared/styles/constants.dart';
 import 'package:blood_bank/shared/network/AuthService.dart'; // Adjust path as needed
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -25,7 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> logIn() async {
     final response = await http.post(
-      Uri.parse('${AuthService.baseUrl}/api/auth/login'),
+      Uri.parse('${AuthService.baseUrl}${kIsWeb ? '' : '/api'}/auth/login'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'nationalID': nationalIDController.text,

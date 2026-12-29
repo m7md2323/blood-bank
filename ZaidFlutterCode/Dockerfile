@@ -4,9 +4,10 @@ FROM ghcr.io/cirruslabs/flutter:stable AS build
 WORKDIR /app
 COPY gradProjectFlutter/ ./
 
+ARG API_BASE_URL
 RUN flutter clean \
     && flutter pub get \
-    && flutter build web --release
+    && flutter build web --release --dart-define=API_BASE_URL=${API_BASE_URL}
 
 # Serve the compiled Flutter web app.
 FROM nginx:stable-alpine AS runtime

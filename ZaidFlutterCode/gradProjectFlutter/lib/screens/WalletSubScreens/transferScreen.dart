@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:blood_bank/models/users.dart';
 import 'package:blood_bank/shared/network/AuthService.dart';
+import 'package:blood_bank/shared/network/api_config.dart';
 import 'package:blood_bank/shared/styles/components.dart';
 import 'package:blood_bank/shared/styles/constants.dart';
 import 'package:blood_bank/shared/styles/responsive_methods.dart';
@@ -51,8 +52,7 @@ class _TransferCreditScreenState extends State<TransferCreditScreen> {
       try {
         final response = await http.get(
           Uri.parse(
-            //EDIT NEEDED: put our API
-            'https://YOUR_API_URL/api/donors/search'
+            '${apiEndpoint('/donors/search', 'https://YOUR_API_URL/api/donors/search')}'
             '?nationalId=${Uri.encodeQueryComponent(query.trim())}',
           ),
         );

@@ -5,22 +5,23 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:blood_bank/models/visits.dart';
 import 'package:blood_bank/models/banks_detail.dart';
+import 'package:blood_bank/shared/network/api_config.dart';
+import 'package:flutter/foundation.dart';
 
 class AuthService {
   final storage = const FlutterSecureStorage();
-  // 1. Define your backend address (Replace with your actual API URL later)
-  static const String baseUrl = 'https://localhost:5188';//EDIT NEEDED: Replace with your actual backend URL
+  static final String baseUrl = apiBaseUrl;
 
   Future<Map<String, dynamic>> login(String nationalID, String password) async {
     try {
       // 2. Make the POST request to the server endpoint
       final response = await http.post(
-        Uri.parse('$baseUrl/login'),
+        Uri.parse(apiEndpoint('/auth/login', '$baseUrl/login')),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
-        body: jsonEncode({'national_id': nationalID, 'password': password}),
+        body: jsonEncode({kIsWeb ? 'nationalID' : 'national_id': nationalID, 'password': password}),
       );
 
       // 3. Process the response payload
@@ -52,7 +53,7 @@ class AuthService {
   Future<double> fetchCredit() async {
     final token = await storage.read(key: 'token');
     final response = await http.get(
-      Uri.parse('${AuthService.baseUrl}/api/user/credit'),
+      Uri.parse(apiEndpoint('/wallet/credit', '${AuthService.baseUrl}/api/user/credit')),
       headers: {
         'Content-Type': 'application/json',
         'Authorization':
@@ -73,7 +74,7 @@ class AuthService {
   Future<List<Visit>> fetchVisits() async {
     final token = await storage.read(key: 'token');
     final response = await http.get(
-      Uri.parse('${AuthService.baseUrl}/api/user/visits'),
+      Uri.parse(apiEndpoint('/donations/visits', '${AuthService.baseUrl}/api/user/visits')),
       headers: {
         'Content-Type': 'application/json',
         'Authorization':
