@@ -5,6 +5,7 @@ import 'package:blood_bank/shared/styles/components.dart';
 import 'package:blood_bank/shared/styles/constants.dart';
 import 'package:blood_bank/shared/network/AuthService.dart'; // Adjust path as needed
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -29,25 +30,38 @@ class _SignupScreenState extends State<SignupScreen> {
   final AuthService myAuthService = AuthService();
 
   Future<void> signUp() async {
+    final selectedDate = DateFormat('dd/MM/yyyy').parse(dateController.text);
+
+    final formattedDate = selectedDate.toUtc().toIso8601String();
+
     final response = await http.post(
       Uri.parse('${AuthService.baseUrl}/api/auth/register'),
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
       body: jsonEncode({
-        'firstName': firstNameController.text,
-        'lastName': lastNameController.text,
-        'gender': selectedGender ?? "undefined",
-        'nationalID': nationalIDController.text,
-        'email': emailController.text,
-        'phone': phoneNumberController.text,
-        'date': dateController.text,
+        'firstName': firstNameController.text.trim(),
+        'lastName': lastNameController.text.trim(),
+        'gender': selectedGender, // Must be an integer
+        'nationalID': nationalIDController.text.trim(),
+        'email': emailController.text.trim(),
+        'phone': phoneNumberController.text.trim(),
+        'date': formattedDate,
         'password': passwordController.text,
         'passwordConfirm': confirmPasswordController.text,
       }),
     );
-    if (response.statusCode == 201) {
-      Navigator.pushReplacementNamed(context, '/login');
+
+    debugPrint('Signup status: ${response.statusCode}');
+    debugPrint('Signup response: ${response.body}');
+
+    if (response.statusCode == 201 || response.statusCode == 200) {
+      if (!mounted) return;
+      debugPrint('Signup successful: ${response.body}');
+      Navigator.pop(context);
     } else {
-      debugPrint("signing up....");
+      throw Exception('Signup failed: ${response.body}');
     }
   }
 
@@ -180,11 +194,11 @@ class _SignupScreenState extends State<SignupScreen> {
                                 initialValue: selectedGender,
                                 items: const [
                                   DropdownMenuItem(
-                                    value: "male",
+                                    value: "0",
                                     child: Text("male"),
                                   ),
                                   DropdownMenuItem(
-                                    value: "female",
+                                    value: "1",
                                     child: Text("female"),
                                   ),
                                 ],
@@ -230,6 +244,21 @@ class _SignupScreenState extends State<SignupScreen> {
                                   return null;
                                 },
                                 type: TextInputType.datetime,
+                                hintText: "dd/MM/yyyy",
+                                onTap: () =>
+                                    showDatePicker(
+                                      context: context,
+                                      initialDate: DateTime.now(),
+                                      firstDate: DateTime(1900),
+                                      lastDate: DateTime.now(),
+                                    ).then((selectedDate) {
+                                      if (selectedDate != null) {
+                                        final formattedDate = DateFormat(
+                                          'dd/MM/yyyy',
+                                        ).format(selectedDate);
+                                        dateController.text = formattedDate;
+                                      }
+                                    }),
                               ),
 
                               //////
@@ -342,6 +371,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                         await signUp();
                                       } catch (error) {
                                         if (mounted) {
+                                          debugPrint("Signup error: $error");
                                           ScaffoldMessenger.of(
                                             context,
                                           ).showSnackBar(

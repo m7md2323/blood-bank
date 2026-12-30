@@ -48,9 +48,10 @@ class _HomePageState extends State<HomePage> {
   late String bloodType;
   late String phone;
   late String email;
+  AuthService authService = AuthService();
   Uint8List? _photo;
   bool _isPickingPhoto = false;
-
+  Future<Map<String, dynamic>>? userFuture;
   @override
   void initState() {
     super.initState();
@@ -58,6 +59,7 @@ class _HomePageState extends State<HomePage> {
     bloodType = widget.bloodType;
     phone = widget.phone;
     email = widget.email;
+    userFuture = authService.getUserProfile();
   }
 
   Future<void> _editText({
@@ -187,206 +189,226 @@ class _HomePageState extends State<HomePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 600;
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: mainColor,
-            foregroundColor: Colors.white,
-            centerTitle: true,
-            title: Text('Account Details', style: GoogleFonts.inter()),
-            //leading: IconButton(onPressed: onPressed, icon: icon), EDIT NEEDED: add a 3-line icon to traverse other pages
-            actions: [
-              IconButton(
-                onPressed: () {
-                  context.push('/notification-screen');
-                },
-                icon: Icon(Icons.notifications),
+        return FutureBuilder(
+          future: userFuture,
+          builder: (context, asyncSnapshot) {
+            final userData = asyncSnapshot.data;
+            return Scaffold(
+              appBar: AppBar(
+                backgroundColor: mainColor,
+                foregroundColor: Colors.white,
+                centerTitle: true,
+                title: Text('Account Details', style: GoogleFonts.inter()),
+                //leading: IconButton(onPressed: onPressed, icon: icon), EDIT NEEDED: add a 3-line icon to traverse other pages
+                actions: [
+                  IconButton(
+                    onPressed: () {
+                      context.push('/notification-screen');
+                    },
+                    icon: Icon(Icons.notifications),
+                  ),
+                ],
               ),
-            ],
-          ),
-          drawer: DefaultDrawer(),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: isWide ? 24 : context.resWidth(0.05),
-                vertical: isWide ? 24 : context.resHeight(0.03),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: isWide ? 800 : 600),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Stack(
-                          children: [
-                            CircleAvatar(
-                              radius: 55,
-                              backgroundColor: Colors.white,
-                              backgroundImage: _photo == null
-                                  ? null
-                                  : MemoryImage(_photo!),
-                              child: _photo == null
-                                  ? const Icon(
-                                      Icons.person,
-                                      size: 70,
-                                      color: mainColor,
-                                    )
-                                  : null,
-                            ),
-                            Positioned(
-                              right: 0,
-                              bottom: 0,
-                              child: Material(
-                                color: mainColor,
-                                shape: const CircleBorder(),
-                                clipBehavior: Clip.antiAlias,
-                                child: IconButton(
-                                  tooltip: 'Edit profile photo',
-                                  onPressed: _isPickingPhoto
+              drawer: DefaultDrawer(),
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isWide ? 24 : context.resWidth(0.05),
+                    vertical: isWide ? 24 : context.resHeight(0.03),
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: isWide ? 800 : 600),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Stack(
+                              children: [
+                                CircleAvatar(
+                                  radius: 55,
+                                  backgroundColor: Colors.white,
+                                  backgroundImage: _photo == null
                                       ? null
-                                      : _editPhoto,
-                                  icon: const Icon(
-                                    Icons.edit,
-                                    color: Colors.white,
-                                    size: 20,
+                                      : MemoryImage(_photo!),
+                                  child: _photo == null
+                                      ? const Icon(
+                                          Icons.person,
+                                          size: 70,
+                                          color: mainColor,
+                                        )
+                                      : null,
+                                ),
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Material(
+                                    color: mainColor,
+                                    shape: const CircleBorder(),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: IconButton(
+                                      tooltip: 'Edit profile photo',
+                                      onPressed: _isPickingPhoto
+                                          ? null
+                                          : _editPhoto,
+                                      icon: const Icon(
+                                        Icons.edit,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            height: isWide ? 16 : context.resHeight(0.02),
+                          ),
+                          Semantics(
+                            button: true,
+                            label: 'Edit Full Name',
+                            child: InkWell(
+                              onTap: () => _editText(
+                                label: 'Full Name',
+                                value: fullName,
+                                onSave: (value) => fullName = value,
+                              ),
+                              child: Text(
+                                fullName,
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.inter(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Center(
+                            child: Semantics(
+                              label: 'Edit Blood Type: $bloodType',
+                              button: true,
+                              onTap: _editBloodType,
+                              excludeSemantics: true,
+                              child: GestureDetector(
+                                onTap: _editBloodType,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: mainColor,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    bloodType,
+                                    style: GoogleFonts.inter(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: isWide ? 16 : context.resHeight(0.02)),
-                      Semantics(
-                        button: true,
-                        label: 'Edit Full Name',
-                        child: InkWell(
-                          onTap: () => _editText(
-                            label: 'Full Name',
-                            value: fullName,
-                            onSave: (value) => fullName = value,
                           ),
-                          child: Text(
-                            fullName,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
+                          SizedBox(
+                            height: isWide ? 24 : context.resHeight(0.03),
+                          ),
+                          DefaultCard(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'Blood balance',
+                                    style: GoogleFonts.inter(),
+                                  ),
+                                  Text(
+                                    widget.bloodBalance?.toString() ?? '—',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 48,
+                                      fontWeight: FontWeight.bold,
+                                      color: mainColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Units ${userData?['fullName'] ?? 0}',
+                                    style: GoogleFonts.inter(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Center(
-                        child: Semantics(
-                          label: 'Edit Blood Type: $bloodType',
-                          button: true,
-                          onTap: _editBloodType,
-                          excludeSemantics: true,
-                          child: GestureDetector(
-                            onTap: _editBloodType,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: mainColor,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                bloodType,
-                                style: GoogleFonts.inter(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
+                          SizedBox(
+                            height: isWide ? 24 : context.resHeight(0.03),
+                          ),
+                          DefaultCard(
+                            child: Column(
+                              children: [
+                                _accountRow(
+                                  label: 'National Number',
+                                  value: widget.nationalNumber,
+                                  icon: Icons.badge_outlined,
                                 ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: isWide ? 24 : context.resHeight(0.03)),
-                      DefaultCard(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            children: [
-                              Text('Blood balance', style: GoogleFonts.inter()),
-                              Text(
-                                widget.bloodBalance?.toString() ?? '—',
-                                style: GoogleFonts.inter(
-                                  fontSize: 48,
-                                  fontWeight: FontWeight.bold,
-                                  color: mainColor,
+                                const Divider(height: 1),
+                                _accountRow(
+                                  label: 'Phone',
+                                  value: phone,
+                                  icon: Icons.phone_outlined,
+                                  onEdit: () => _editText(
+                                    label: 'Phone',
+                                    value: phone,
+                                    keyboardType: TextInputType.phone,
+                                    validate: (value) =>
+                                        RegExp(
+                                          r'^\+?[0-9\s()\-]{7,20}$',
+                                        ).hasMatch(value)
+                                        ? null
+                                        : 'Enter a valid phone number.',
+                                    onSave: (value) {
+                                      phone = value;
+                                      widget.onEditPhone?.call();
+                                    },
+                                  ),
                                 ),
-                              ),
-                              Text('Units', style: GoogleFonts.inter()),
-                            ],
+                                const Divider(height: 1),
+                                _accountRow(
+                                  label: 'Email',
+                                  value: email,
+                                  icon: Icons.email_outlined,
+                                  onEdit: () => _editText(
+                                    label: 'Email',
+                                    value: email,
+                                    keyboardType: TextInputType.emailAddress,
+                                    validate: (value) =>
+                                        RegExp(
+                                          r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                                        ).hasMatch(value)
+                                        ? null
+                                        : 'Enter a valid email address.',
+                                    onSave: (value) {
+                                      email = value;
+                                      widget.onEditEmail?.call();
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                          SizedBox(
+                            height: isWide ? 24 : context.resHeight(0.03),
+                          ),
+                          _DonationHistorySection(isWide: isWide),
+                        ],
                       ),
-                      SizedBox(height: isWide ? 24 : context.resHeight(0.03)),
-                      DefaultCard(
-                        child: Column(
-                          children: [
-                            _accountRow(
-                              label: 'National Number',
-                              value: widget.nationalNumber,
-                              icon: Icons.badge_outlined,
-                            ),
-                            const Divider(height: 1),
-                            _accountRow(
-                              label: 'Phone',
-                              value: phone,
-                              icon: Icons.phone_outlined,
-                              onEdit: () => _editText(
-                                label: 'Phone',
-                                value: phone,
-                                keyboardType: TextInputType.phone,
-                                validate: (value) =>
-                                    RegExp(
-                                      r'^\+?[0-9\s()\-]{7,20}$',
-                                    ).hasMatch(value)
-                                    ? null
-                                    : 'Enter a valid phone number.',
-                                onSave: (value) {
-                                  phone = value;
-                                  widget.onEditPhone?.call();
-                                },
-                              ),
-                            ),
-                            const Divider(height: 1),
-                            _accountRow(
-                              label: 'Email',
-                              value: email,
-                              icon: Icons.email_outlined,
-                              onEdit: () => _editText(
-                                label: 'Email',
-                                value: email,
-                                keyboardType: TextInputType.emailAddress,
-                                validate: (value) =>
-                                    RegExp(
-                                      r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                                    ).hasMatch(value)
-                                    ? null
-                                    : 'Enter a valid email address.',
-                                onSave: (value) {
-                                  email = value;
-                                  widget.onEditEmail?.call();
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: isWide ? 24 : context.resHeight(0.03)),
-                      _DonationHistorySection(isWide: isWide),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );

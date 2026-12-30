@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:blood_bank/models/users.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,52 +8,100 @@ import 'package:blood_bank/models/visits.dart';
 import 'package:blood_bank/models/banks_detail.dart';
 
 class AuthService {
-  final storage = const FlutterSecureStorage();
+  final FlutterSecureStorage storage = const FlutterSecureStorage();
+  Map<String, dynamic> responseData = {};
   // 1. Define your backend address (Replace with your actual API URL later)
-  static const String baseUrl = 'https://localhost:5188';//EDIT NEEDED: Replace with your actual backend URL
+  static const String baseUrl =
+      'http://localhost:5188'; //EDIT NEEDED: Replace with your actual backend URL
+
+  Future<String?> getToken() async {
+    debugPrint('Fetching token from secure storage...');
+    return await storage.read(key: 'token');
+  }
 
   Future<Map<String, dynamic>> login(String nationalID, String password) async {
     try {
-      // 2. Make the POST request to the server endpoint
       final response = await http.post(
-        Uri.parse('$baseUrl/login'),
+        Uri.parse('$baseUrl/api/auth/login'),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
-        body: jsonEncode({'national_id': nationalID, 'password': password}),
+        body: jsonEncode({'nationalID': nationalID, 'password': password}),
       );
 
-      // 3. Process the response payload
-      final Map<String, dynamic> responseData = jsonDecode(response.body);
+      final decodedData = jsonDecode(response.body) as Map<String, dynamic>;
+
+      debugPrint("Response from login: $decodedData");
 
       if (response.statusCode == 200) {
-        // Success! Return the user data / tokens to the UI
+        responseData = decodedData;
+
+        // Save JWT token
+        if (decodedData['token'] != null) {
+          await storage.write(key: 'token', value: decodedData['token']);
+          final savedToken = await storage.read(key: 'token');
+
+          debugPrint('Token saved successfully: ${savedToken != null}');
+        } else {
+          debugPrint('Backend did not return a token!');
+        }
+
         return responseData;
       } else {
-        // Server rejected authentication. Extract the error message your backend team wrote
-        // Adjust the key string ('message' or 'error') based on what your backend sends
         final String errorMessage =
-            responseData['message'] ?? 'Invalid credentials';
+            decodedData['message'] ?? 'Invalid credentials';
+
         throw errorMessage;
       }
     } catch (e) {
-      // Catch network timeouts, server drops, or thrown errors above
       if (e is String) {
-        rethrow; // Sends the precise backend message directly to your UI snackbar
+        rethrow;
       }
+
       throw 'Cannot connect to server. Check your internet connection.';
     }
   }
 
-  Future<String?> getToken() async {
-    return await storage.read(key: 'token');
+  Future<void> logout() async {
+    await storage.delete(key: 'token');
+  }
+
+  Future<Map<String, dynamic>> getUserProfile() async {
+    final token = await getToken();
+
+    if (token == null) {
+      throw Exception('Token is null');
+    }
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/Auth/register'),
+      headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
+    );
+
+    debugPrint('"getUserProfile function "PROFILE STATUS: ${response.statusCode}');
+    debugPrint('"getUserProfile function "PROFILE BODY: ${response.body}');
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    }
+
+    throw Exception('Profile request failed');
+  }
+
+  Future<void> saveUserData(Map<String, dynamic> user) async {
+    await storage.write(key: 'fullName', value: user['fullName']);
+
+    await storage.write(
+      key: 'bloodUnitsBalance',
+      value: user['bloodUnitsBalance'].toString(),
+    );
   }
 
   Future<double> fetchCredit() async {
     final token = await storage.read(key: 'token');
     final response = await http.get(
-      Uri.parse('${AuthService.baseUrl}/api/user/credit'),
+      Uri.parse('${AuthService.baseUrl}/api/Wallet/credit'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization':
@@ -94,6 +143,8 @@ class AuthService {
     }
   }*/
   //EDIT NEEDED: Temporary mock function to simulate fetching visits
+  ////
+  ////all dummy functions are for testing purposes only, they will be removed when the backend is ready
   Future<List<Visit>> dummyFetchVisits() async {
     await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
     return [

@@ -1,10 +1,11 @@
 import 'package:blood_bank/shared/styles/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:blood_bank/shared/network/AuthService.dart';
 
 class DefaultDrawer extends StatelessWidget {
-  const DefaultDrawer({super.key});
-
+  DefaultDrawer({super.key});
+  final AuthService authService = AuthService();
   @override
   Widget build(BuildContext context) {
     return Drawer(
@@ -25,7 +26,8 @@ class DefaultDrawer extends StatelessWidget {
             leading: const Icon(Icons.account_circle),
             title: const Text('Profile'),
             onTap: () {
-              context.go('/home-screen');
+              authService.logout();
+              context.go('/');
               // Navigate to profile screen
             },
           ),
@@ -68,7 +70,8 @@ class DefaultDrawer extends StatelessWidget {
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Logout', style: TextStyle(color: Colors.red)),
             onTap: () {
-              // Handle your logout logic here
+              authService.logout();
+              context.go('/login');
             },
           ),
         ],

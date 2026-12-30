@@ -14,8 +14,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261115104219_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261204211349_AddDeferralReason")]
+    partial class AddDeferralReason
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -482,6 +482,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("title");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("updated_at_utc");
@@ -525,6 +529,14 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("date_of_birth");
+
+                    b.Property<string>("DeferralReason")
+                        .HasColumnType("text")
+                        .HasColumnName("deferral_reason");
+
+                    b.Property<DateTime?>("DeferredUntil")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deferred_until");
 
                     b.Property<string>("Email")
                         .IsRequired()

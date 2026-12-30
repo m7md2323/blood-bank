@@ -7,6 +7,7 @@ import 'package:blood_bank/shared/network/AuthService.dart'; // Adjust path as n
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -20,27 +21,21 @@ class _LoginScreenState extends State<LoginScreen> {
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();
   bool isPassword = true;
-  final AuthService myAuthService = AuthService();
+  final AuthService authService = AuthService();
   final storage = FlutterSecureStorage();
 
   Future<void> logIn() async {
-    final response = await http.post(
-      Uri.parse('${AuthService.baseUrl}/api/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'nationalID': nationalIDController.text,
-        'password': passwordController.text,
-      }),
-    );
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final token = data['token'];
-      await storage.write(key: "jwt", value: token);
-      Navigator.pushReplacementNamed(context, '/home');
-      debugPrint("login successful, token stored: $token");
-    } else {
-      debugPrint("login failed with status code: ${response.statusCode}");
-      throw Exception('Failed to log in');
+    try {
+      await authService.login(
+        nationalIDController.text,
+        passwordController.text,
+      );
+
+      if (!mounted) return;
+
+      context.go('/home');
+    } catch (e) {
+      debugPrint('Login failed: $e');
     }
   }
 
@@ -175,6 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 await logIn();
                               } catch (error) {
                                 if (mounted) {
+                                  debugPrint("Login error: $error");
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       backgroundColor: Colors.red.shade700,
@@ -189,7 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
-                                              error.toString(),
+                                              "error from login function: ${error.toString()} \nPlease check your credentials or network connection.",
                                               style: const TextStyle(
                                                 color: Colors.white,
                                                 fontWeight: FontWeight.bold,

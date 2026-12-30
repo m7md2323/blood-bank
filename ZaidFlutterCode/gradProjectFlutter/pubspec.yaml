@@ -53,8 +53,9 @@ dependencies:
   pdf: ^3.13.1
   printing: ^5.15.1
   image_picker: ^1.2.4
-  firebase_core: ^4.15.0
-  firebase_messaging: ^16.7.0
+  firebase_core: ^4.15.2
+  firebase_messaging: ^16.7.1
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:

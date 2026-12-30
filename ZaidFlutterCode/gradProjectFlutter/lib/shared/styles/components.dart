@@ -79,6 +79,7 @@ class DefaultFormField extends StatefulWidget {
   final IconData? suffix; // Made nullable so you can hide it completely
   final VoidCallback? suffixPressed;
   final VoidCallback? onTap;
+  final String? hintText;
 
   const DefaultFormField({
     super.key,
@@ -92,6 +93,7 @@ class DefaultFormField extends StatefulWidget {
     this.suffix, // Leave null if you don't want a suffix icon
     this.suffixPressed,
     this.onTap,
+    this.hintText,
   });
 
   @override
@@ -109,6 +111,7 @@ class _DefaultFormFieldState extends State<DefaultFormField> {
       controller: widget.textControl,
       validator: widget.validate,
       decoration: InputDecoration(
+        hintText: widget.hintText,
         border: const OutlineInputBorder(),
         labelText: widget.label,
         prefixIcon: Icon(widget.prefix),

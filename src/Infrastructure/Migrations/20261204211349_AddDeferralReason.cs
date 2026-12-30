@@ -7,7 +7,7 @@ using NetTopologySuite.Geometries;
 namespace Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class AddDeferralReason : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -134,6 +134,8 @@ namespace Infrastructure.Migrations
                     date_of_birth = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
                     blood_type = table.Column<int>(type: "integer", nullable: false),
                     status = table.Column<int>(type: "integer", nullable: false),
+                    deferral_reason = table.Column<string>(type: "text", nullable: true),
+                    deferred_until = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     role = table.Column<int>(type: "integer", nullable: false),
                     blood_units_balance = table.Column<int>(type: "integer", nullable: false),
                     is_deleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -254,6 +256,7 @@ namespace Infrastructure.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     title = table.Column<string>(type: "text", nullable: false),
                     message = table.Column<string>(type: "text", nullable: false),
+                    type = table.Column<int>(type: "integer", nullable: false),
                     is_read = table.Column<bool>(type: "boolean", nullable: false),
                     read_at_utc = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
                     recipient_user_id = table.Column<Guid>(type: "uuid", nullable: true),

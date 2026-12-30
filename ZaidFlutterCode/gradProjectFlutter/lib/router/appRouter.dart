@@ -12,13 +12,14 @@ import 'package:blood_bank/screens/MainScreens/BloodWalletScreen.dart';
 import 'package:blood_bank/screens/WalletSubScreens/NotificationScreen.dart';
 import 'package:blood_bank/screens/MainScreens/StaffLoginScreen.dart';
 
-
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   routes: [
     GoRoute(path: '/', builder: (context, state) => LoginScreen()),
-    GoRoute(path: '/doctor-request-screen',
-    builder: (context, state) => DoctorRequestScreen(),),
+    GoRoute(
+      path: '/doctor-request-screen',
+      builder: (context, state) => DoctorRequestScreen(),
+    ),
     GoRoute(
       path: '/staff-login-screen',
       builder: (context, state) => StaffLoginScreen(),
@@ -48,7 +49,7 @@ final GoRouter appRouter = GoRouter(
       },
     ),
     GoRoute(path: '/map-screen', builder: (context, state) => MapScreen()),
-    GoRoute(path: '/home-screen', builder: (context, state) => HomePage()),
+    GoRoute(path: '/home', builder: (context, state) => HomePage()),
     GoRoute(path: '/admin-screen', builder: (context, state) => AdminScreen()),
     GoRoute(
       path: '/test',
