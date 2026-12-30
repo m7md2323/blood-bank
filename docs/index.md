@@ -18,16 +18,19 @@ We decided to fix that. Our project is a web and mobile app that connects donors
 
 ## What it does
 
-- **Blood Credit System** — when you donate, you get credits. You can give those credits to a family member or friend if they ever need blood.
-- **Shortage alerts** — if a hospital is running low on a specific blood type, the system sends notifications to nearby donors who match.
+- **Blood Credit System** — when you donate, you get credits. You can transfer those credits to a family member or friend, or redeem them at a hospital during emergencies.
+- **Shortage alerts** — if a hospital or blood bank is running low on a specific blood type, the system finds eligible donors within a geographic radius using PostGIS and sends alerts.
+- **Donation centers live map** — locate registered blood banks and hospitals on a map, filter by city, and find nearby centers sorted by distance.
+- **Donation campaigns** — blood banks can create, track, complete, and cancel targeted donation drives.
+- **Admin donor verification** — blood bank and central administrators can verify pending donors, record deferrals, and search the donor registry.
 - **Cross-region donation** — you can donate in your city and transfer the credit to someone who needs it somewhere else in Jordan.
-- **Truck tracking** — real-time tracking for blood transport between banks so supply goes where it's actually needed.
+- **Truck tracking** — planned real-time tracking for blood transport between banks so supply goes where it's actually needed.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
 | Mobile & Web | Flutter / Dart |
-| Backend API | ASP.NET Core / C# |
-| Database | PostgreSQL |
+| Backend API | ASP.NET Core 10 / C# |
+| Database | PostgreSQL 17 + PostGIS |
 | Deployment | Docker + AWS + GitHub Actions |

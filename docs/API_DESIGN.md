@@ -6,7 +6,7 @@ hide:
 
 # API Reference
 
-## last updated : 6 - November - 2026
+## Last updated: 29 December 2026 (Commit `d87880a`)
 
 <div id="app"></div>
 
