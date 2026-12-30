@@ -6,6 +6,7 @@ import 'package:blood_bank/shared/styles/constants.dart';
 import 'package:blood_bank/shared/network/AuthService.dart'; // Adjust path as needed
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,17 +26,23 @@ class _LoginScreenState extends State<LoginScreen> {
   final storage = FlutterSecureStorage();
 
   Future<void> logIn() async {
-    try {
-      await authService.login(
-        nationalIDController.text,
-        passwordController.text,
-      );
-
-      if (!mounted) return;
-
-      context.go('/home');
-    } catch (e) {
-      debugPrint('Login failed: $e');
+    final response = await http.post(
+      Uri.parse('${AuthService.baseUrl}/api/auth/login'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'nationalID': nationalIDController.text,
+        'password': passwordController.text,
+      }),
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final token = data['token'];
+      await storage.write(key: "jwt", value: token);
+      Navigator.pushReplacementNamed(context, '/home');
+      debugPrint("login successful, token stored: $token");
+    } else {
+      debugPrint("login failed with status code: ${response.statusCode}");
+      throw Exception('Failed to log in');
     }
   }
 

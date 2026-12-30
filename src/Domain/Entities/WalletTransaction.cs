@@ -1,4 +1,6 @@
+
 using Domain.Common;
+using Domain.Enums;
 
 namespace Domain.Entities;
 
@@ -12,15 +14,22 @@ public class WalletTransaction : BaseEntity
     public int Amount { get; set; }
 
     // User who receives the blood units
-    public Guid ReceiverId { get; set; }
+    public Guid? ReceiverId { get; set; }
     public User Receiver { get; set; } = null!;
 
     // Donation related to this transaction
-    public Guid DonationId { get; set; }
+    public Guid? DonationId { get; set; }
     public Donation Donation { get; set; } = null!;
+    
+    public Guid? HospitalId { get; set; }
+    public Hospital Hospital { get; set; } = null!;
 
     public Guid? BloodRequestId { get; set; }
     public BloodRequest? BloodRequest { get; set; }
+
+    public string? Notes { get; set; } = string.Empty;
+
+    public WalletTransactionType TransactionType { get; set; }
 
     public static WalletTransaction CreateTransfer(
         User user,
@@ -62,5 +71,22 @@ public class WalletTransaction : BaseEntity
     {
         if (receiver.Id == UserId)
             throw new InvalidOperationException("User cannot transfer blood units to themselves.");
+    }
+    
+    public bool CreateRedemption(User donor, int amount, Guid hospitalId, Guid? bloodRequestId, string? notes)
+    {
+        if (amount <= 0)
+            throw new ArgumentOutOfRangeException(nameof(amount));
+
+        donor.AdjustBloodBalance(-amount);
+
+        UserId = donor.Id;
+        User = donor;
+        Amount = amount;
+        HospitalId = hospitalId;
+        BloodRequestId = bloodRequestId;
+        Notes = notes;
+
+        return true;
     }
 }

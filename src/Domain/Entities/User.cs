@@ -207,4 +207,25 @@ public class User : BaseEntity
     public bool CanManageUsers(){
        return Role == UserRole.CentralAdmin;
     }
+    
+    public bool UpdateProfile(string fullName, string email, string phoneNumber, Location? location)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            throw new ArgumentException("Full Name cannot be empty.", nameof(fullName));
+
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Email cannot be empty.", nameof(email));
+        
+        if(string.IsNullOrWhiteSpace(phoneNumber))
+            throw new ArgumentException("Phone number cannot be empty.", nameof(phoneNumber));
+
+        FullName = fullName.Trim();
+        Email = email.Trim();
+        PhoneNumber = phoneNumber.Trim();
+
+        if (location != null)
+            Location = location;
+
+        return true;
+    }
 }   

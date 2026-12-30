@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:blood_bank/models/visits.dart';
 import 'package:blood_bank/models/banks_detail.dart';
+import 'package:flutter/foundation.dart';
 
 class AuthService {
   final FlutterSecureStorage storage = const FlutterSecureStorage();
@@ -27,7 +28,7 @@ class AuthService {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
-        body: jsonEncode({'nationalID': nationalID, 'password': password}),
+        body: jsonEncode({kIsWeb ? 'nationalID' : 'nationalID': nationalID, 'password': password}),
       );
 
       final decodedData = jsonDecode(response.body) as Map<String, dynamic>;
@@ -122,7 +123,7 @@ class AuthService {
   Future<List<Visit>> fetchVisits() async {
     final token = await storage.read(key: 'token');
     final response = await http.get(
-      Uri.parse('${AuthService.baseUrl}/api/user/visits'),
+      Uri.parse(apiEndpoint('/donations/visits', '${AuthService.baseUrl}/api/user/visits')),
       headers: {
         'Content-Type': 'application/json',
         'Authorization':

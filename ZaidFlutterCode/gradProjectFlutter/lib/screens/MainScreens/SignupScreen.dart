@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:blood_bank/shared/styles/components.dart';
@@ -35,7 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
     final formattedDate = selectedDate.toUtc().toIso8601String();
 
     final response = await http.post(
-      Uri.parse('${AuthService.baseUrl}/api/auth/register'),
+      Uri.parse('${AuthService.baseUrl}${kIsWeb ? '' : '/api'}/auth/register'),
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
