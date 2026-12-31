@@ -1,3 +1,4 @@
+import 'package:blood_bank/screens/MainScreens/HomePage.dart';
 import 'package:blood_bank/screens/MainScreens/SignupScreen.dart';
 import 'package:blood_bank/screens/MainScreens/StaffLoginScreen.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> logIn() async {
     final response = await http.post(
-      Uri.parse('${AuthService.baseUrl}/api/auth/login'),
+      Uri.parse('${AuthService.baseUrl}/api/Auth/login'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'nationalID': nationalIDController.text,
@@ -35,10 +36,18 @@ class _LoginScreenState extends State<LoginScreen> {
       }),
     );
     if (response.statusCode == 200) {
+      debugPrint('Login status: ${response.statusCode}');
+      debugPrint('Login body: ${response.body}');
       final data = jsonDecode(response.body);
       final token = data['token'];
       await storage.write(key: "jwt", value: token);
-      Navigator.pushReplacementNamed(context, '/home');
+      if (mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => HomePage(user: context)),
+          (route) => false, // Removes Login & previous screens from history
+        );
+      }
       debugPrint("login successful, token stored: $token");
     } else {
       debugPrint("login failed with status code: ${response.statusCode}");

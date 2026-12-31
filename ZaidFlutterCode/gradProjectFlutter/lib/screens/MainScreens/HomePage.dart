@@ -36,7 +36,7 @@ class HomePage extends StatefulWidget {
     this.onEditPhoto,
     this.onEditNationalNumber,
     this.onEditPhone,
-    this.onEditEmail,
+    this.onEditEmail, user,
   });
 
   @override

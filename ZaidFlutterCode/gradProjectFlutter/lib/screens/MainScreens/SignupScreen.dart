@@ -36,7 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
     final formattedDate = selectedDate.toUtc().toIso8601String();
 
     final response = await http.post(
-      Uri.parse('${AuthService.baseUrl}${'/api'}/auth/register'),
+      Uri.parse('${AuthService.baseUrl}${'/api'}/Auth/register'),
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',

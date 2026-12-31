@@ -68,13 +68,16 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    debugPrint('Logging out: Deleting token from secure storage...');
     await storage.delete(key: 'token');
+    debugPrint('Token deleted successfully.');
   }
 
   Future<Map<String, dynamic>> getUserProfile() async {
     final token = await getToken();
 
     if (token == null) {
+      debugPrint('Token is null. User might not be logged in.');
       throw Exception('Token is null');
     }
 
@@ -89,10 +92,17 @@ class AuthService {
     debugPrint('"getUserProfile function "PROFILE BODY: ${response.body}');
 
     if (response.statusCode == 200) {
+      debugPrint('Profile fetched successfully.');
       return jsonDecode(response.body) as Map<String, dynamic>;
     }
+    else {
+      debugPrint(
+        'Failed to fetch profile. Status code: ${response.statusCode}, Body: ${response.body}',
+      );
+      throw Exception('Profile request failed');
+    }
 
-    throw Exception('Profile request failed');
+    
   }
 
   Future<void> saveUserData(Map<String, dynamic> user) async {

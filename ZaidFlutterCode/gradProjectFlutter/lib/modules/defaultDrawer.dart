@@ -26,8 +26,7 @@ class DefaultDrawer extends StatelessWidget {
             leading: const Icon(Icons.account_circle),
             title: const Text('Profile'),
             onTap: () {
-              authService.logout();
-              context.go('/');
+              context.go('/home');
               // Navigate to profile screen
             },
           ),
@@ -71,7 +70,7 @@ class DefaultDrawer extends StatelessWidget {
             title: const Text('Logout', style: TextStyle(color: Colors.red)),
             onTap: () {
               authService.logout();
-              context.go('/login');
+              context.go('/');
             },
           ),
         ],
