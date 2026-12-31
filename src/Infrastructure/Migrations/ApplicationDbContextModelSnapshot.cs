@@ -643,13 +643,25 @@ namespace Infrastructure.Migrations
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("created_at_utc");
 
-                    b.Property<Guid>("DonationId")
+                    b.Property<Guid?>("DonationId")
                         .HasColumnType("uuid")
                         .HasColumnName("donation_id");
 
-                    b.Property<Guid>("ReceiverId")
+                    b.Property<Guid?>("HospitalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hospital_id");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid?>("ReceiverId")
                         .HasColumnType("uuid")
                         .HasColumnName("receiver_id");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("integer")
+                        .HasColumnName("transaction_type");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp without time zone")
@@ -664,6 +676,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("BloodRequestId");
 
                     b.HasIndex("DonationId");
+
+                    b.HasIndex("HospitalId");
 
                     b.HasIndex("ReceiverId");
 
@@ -839,14 +853,16 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Donation", "Donation")
                         .WithMany()
                         .HasForeignKey("DonationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Domain.Entities.Hospital", "Hospital")
+                        .WithMany()
+                        .HasForeignKey("HospitalId");
 
                     b.HasOne("Domain.Entities.User", "Receiver")
                         .WithMany()
                         .HasForeignKey("ReceiverId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Domain.Entities.User", "User")
                         .WithMany()
@@ -857,6 +873,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("BloodRequest");
 
                     b.Navigation("Donation");
+
+                    b.Navigation("Hospital");
 
                     b.Navigation("Receiver");
 
