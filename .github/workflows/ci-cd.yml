@@ -5,9 +5,18 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
 jobs:
   build-test-push:
     runs-on: ubuntu-latest
+    timeout-minutes: 55
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -40,3 +49,46 @@ jobs:
           docker tag blood-bank-flutter "$DOCKERHUB_USERNAME/blood-bank-flutter:latest"
           docker push "$DOCKERHUB_USERNAME/blood-bank-backend:latest"
           docker push "$DOCKERHUB_USERNAME/blood-bank-flutter:latest"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      - name: Refresh backend instances
+        run: |
+          refresh_id=$(aws autoscaling start-instance-refresh \
+            --auto-scaling-group-name bloodbank-backend-asg \
+            --preferences '{"SkipMatching": false}' \
+            --query InstanceRefreshId --output text)
+
+          while true; do
+            status=$(aws autoscaling describe-instance-refreshes \
+              --auto-scaling-group-name bloodbank-backend-asg \
+              --instance-refresh-ids "$refresh_id" \
+              --query 'InstanceRefreshes[0].Status' --output text)
+            echo "Instance refresh status: $status"
+            case "$status" in
+              Successful) break ;;
+              Pending|InProgress|Baking|Cancelling|RollbackInProgress) sleep 30 ;;
+              *) echo "Instance refresh did not succeed: $status"; exit 1 ;;
+            esac
+          done
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build Flutter Web
+        working-directory: ZaidFlutterCode/gradProjectFlutter
+        run: |
+          flutter pub get
+          flutter build web --release
+
+      - name: Upload Flutter Web
+        run: aws s3 sync ZaidFlutterCode/gradProjectFlutter/build/web/ s3://bloodbank-flutter-web/ --delete
+
+      - name: Invalidate CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id E1KP6IODFA2E6 --paths '/*'
