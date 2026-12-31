@@ -13,7 +13,7 @@ class AuthService {
   Map<String, dynamic> responseData = {};
   // 1. Define your backend address (Replace with your actual API URL later)
   static const String baseUrl =
-      'http://localhost:5188'; //EDIT NEEDED: Replace with your actual backend URL
+      'https://d32fw80tw5v1f7.cloudfront.net/'; //EDIT NEEDED: Replace with your actual backend URL
 
   Future<String?> getToken() async {
     debugPrint('Fetching token from secure storage...');
@@ -28,7 +28,10 @@ class AuthService {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
-        body: jsonEncode({kIsWeb ? 'nationalID' : 'nationalID': nationalID, 'password': password}),
+        body: jsonEncode({
+          kIsWeb ? 'nationalID' : 'nationalID': nationalID,
+          'password': password,
+        }),
       );
 
       final decodedData = jsonDecode(response.body) as Map<String, dynamic>;
@@ -80,7 +83,9 @@ class AuthService {
       headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
     );
 
-    debugPrint('"getUserProfile function "PROFILE STATUS: ${response.statusCode}');
+    debugPrint(
+      '"getUserProfile function "PROFILE STATUS: ${response.statusCode}',
+    );
     debugPrint('"getUserProfile function "PROFILE BODY: ${response.body}');
 
     if (response.statusCode == 200) {

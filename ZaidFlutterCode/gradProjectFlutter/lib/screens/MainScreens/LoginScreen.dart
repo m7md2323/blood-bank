@@ -177,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 await logIn();
                               } catch (error) {
                                 if (mounted) {
-                                  debugPrint("Login error: $error");
+                                  print("Login error: $error");
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       backgroundColor: Colors.red.shade700,
@@ -192,7 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
-                                              "error from login function: ${error.toString()} \nPlease check your credentials or network connection.",
+                                              "error from login function: ${error.toString()} \n \nPlease check your credentials or network connection.",
                                               style: const TextStyle(
                                                 color: Colors.white,
                                                 fontWeight: FontWeight.bold,
